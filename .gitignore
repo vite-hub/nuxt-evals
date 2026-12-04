@@ -11,3 +11,4 @@ dist/
 .dev.vars
 cli/.data/
 .evidence/
+.vite-doctor/

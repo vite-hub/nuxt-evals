@@ -4,7 +4,7 @@ import { webContainerHeaders } from "@vite-hub/web-container/vite"
 
 export default defineNuxtConfig({
   compatibilityDate: "2026-11-01",
-  modules: ["@nuxt/ui", viteHubNuxt],
+  modules: ["@nuxt/ui", viteHubNuxt, "vite-doctor/nuxt"],
   css: ["~/assets/css/main.css"],
   // Set NUXT_INGEST_TOKEN as a Worker secret. The runner sends it to post results.
   runtimeConfig: { ingestToken: "" },

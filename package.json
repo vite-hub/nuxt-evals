@@ -10,6 +10,10 @@
     "dev:site": "pnpm --filter site dev",
     "evals": "pnpm --filter cli evals",
     "build": "pnpm --filter site build",
-    "deploy": "pnpm --filter site run deploy"
+    "deploy": "pnpm --filter site run deploy",
+    "check:doctor": "vite-doctor . --strict --host-extensions --baseline doctor-baseline.json --new-only --max-warnings 0"
+  },
+  "devDependencies": {
+    "vite-doctor": "0.3.3"
   }
 }
