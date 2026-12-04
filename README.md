@@ -54,6 +54,18 @@ Every run gets the same Playwright Chromium through `PLAYWRIGHT_BROWSERS_PATH`, 
 
 Site locally: `pnpm dev:site` (http://127.0.0.1:4791). Apply the local migrations once with `pnpm --filter site exec vitehub database migrate`; push to it with `SITE_URL=http://localhost:4791`.
 
+## Strict Vite Doctor check
+
+After installing dependencies, run these commands from the repository root:
+
+```sh
+pnpm --filter site build && pnpm --filter site exec nuxt prepare && pnpm run check:doctor
+```
+
+The build generates ViteHub's Nitro runtime plugins, and `nuxt prepare` refreshes Doctor's Nuxt inventory. Prepare alone on a clean checkout does not generate the Blob plugin, so Doctor can report an incomplete scan (exit 3) even when there are no new findings.
+
+To refresh the baseline intentionally, use the same setup and run `pnpm exec vite-doctor . --strict --host-extensions --baseline doctor-baseline.json --update-baseline --max-warnings 0`. This manual check does not change the Doctor version the eval runner uses for grading.
+
 ## Deploy
 
 A push to `main` deploys `site/` through Cloudflare Workers Builds, connected to this repository on the `nuxt-evals` Worker (Settings > Builds). GitHub Actions does not deploy. Build command `pnpm --filter site build`, deploy command `pnpm --filter site release` (D1 migrations, then `wrangler deploy --config .output/server/wrangler.json`), build variables `NODE_VERSION=24` and `PNPM_VERSION=11.18.0`. The Worker needs these secrets:
