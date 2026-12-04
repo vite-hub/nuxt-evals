@@ -1,4 +1,4 @@
 {
   "extends": "strict",
-  "exclude": ["tasks/*/fixture*/**", "tasks/*/reference/**", "tasks/*/operate/**", "tasks/*/layouts/**"]
+  "exclude": ["tasks/*/fixture*/**", "tasks/*/reference/**", "tasks/vitehub-ui/references/**", "tasks/*/operate/**", "tasks/*/layouts/**"]
 }

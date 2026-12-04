@@ -994,21 +994,6 @@
       "fingerprint": "b7928f2188e3dadb9bd3f4142226521acc56df554cf336b2e05e9901724d06d3"
     },
     {
-      "ruleId": "typescript/boundaries/no-inherited-key-lookup",
-      "file": "tasks/vitehub-ui/references/check.ts",
-      "fingerprint": "626fe60b14c18c4d84a7700b5b389b5b4d70bb6de48748b64e4f99f64e1cde32"
-    },
-    {
-      "ruleId": "typescript/boundaries/no-inherited-key-lookup",
-      "file": "tasks/vitehub-ui/references/check.ts",
-      "fingerprint": "e5a213c93995c323c5673da4c0a472be2587aaf418a3fa73f227a9a7df8af26a"
-    },
-    {
-      "ruleId": "typescript/boundaries/no-inherited-key-lookup",
-      "file": "tasks/vitehub-ui/references/ui-data-table/reference/app/pages/deployments.vue",
-      "fingerprint": "eab5e3644bbdbb428cea00e9a5822f8264ae87f0c79e18da7abc28c6f3f28e83"
-    },
-    {
       "ruleId": "typescript/boundaries/no-unvalidated-deserialization",
       "file": "cli/evals.ts",
       "fingerprint": "2165f7d141075b68a1f4381cbe7b51a39e03fd2c7ac0dc1e90facb824c0b7c50"
@@ -1672,31 +1657,6 @@
       "ruleId": "typescript/strict/require-safety-comment-for-type-assertion",
       "file": "tasks/vitehub-ui/n1-summary.ts",
       "fingerprint": "5b612b4805bd2fd556566fa425966dc62709fdbfc1a6cce2bb0b28f7dafe43d3"
-    },
-    {
-      "ruleId": "typescript/strict/require-safety-comment-for-type-assertion",
-      "file": "tasks/vitehub-ui/references/ui-chat-approval/reference/app/components/AssistantChat.client.vue",
-      "fingerprint": "6ccc86669fa73a47649e4d9f9d119f2aeca075f14e212fb68ec5db570d21e238"
-    },
-    {
-      "ruleId": "typescript/strict/require-safety-comment-for-type-assertion",
-      "file": "tasks/vitehub-ui/references/ui-chat-approval/trap-server-rendered/app/pages/assistant.vue",
-      "fingerprint": "1307d6bde8404d9a0f5b41c5d369e07eb8378e65b1b39ad611a65f984c11cc23"
-    },
-    {
-      "ruleId": "typescript/strict/require-safety-comment-for-type-assertion",
-      "file": "tasks/vitehub-ui/references/ui-data-table/reference/app/pages/deployments.vue",
-      "fingerprint": "656689c51945dc90dc3ad9a06453e5b418cac0c257f0d4c0322d829672a36873"
-    },
-    {
-      "ruleId": "typescript/strict/require-safety-comment-for-type-assertion",
-      "file": "tasks/vitehub-ui/references/ui-dialog-form-uisdk/reference/app/components/NewProjectDialog.vue",
-      "fingerprint": "45c0ff7b975368bdade03eeb53f0a3df1038a793182c6a29717648801aa2a1a3"
-    },
-    {
-      "ruleId": "typescript/strict/require-safety-comment-for-type-assertion",
-      "file": "tasks/vitehub-ui/references/ui-dialog-form/reference/app/components/NewProjectDialog.vue",
-      "fingerprint": "67999f4ed53dc68c6d65cac15b0dc348d77ea37433a1a591ad4fcac73eb27110"
     },
     {
       "ruleId": "typescript/strict/require-safety-comment-for-type-assertion",
