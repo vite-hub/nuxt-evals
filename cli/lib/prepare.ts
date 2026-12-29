@@ -53,11 +53,28 @@ export async function runHeavy(command: string[], options: { cwd: string, env?: 
   })
 }
 
-/** Installs the fixture's dependencies into the cache once and returns the cached folder, or undefined when the fixture has no package.json. */
-export async function fixtureDependencies(taskId: string): Promise<string | undefined> {
+const pending = new Map<string, Promise<string>>()
+
+async function dependencies(taskId: string) {
   const fixture = await fixtureFolder(taskId)
   if (!fixture || !await exists(join(fixture, "package.json"))) return undefined
-  const folder = join(cacheRoot, "deps", `${dependencyKey(taskId)}-${await manifestHash(fixture)}`)
+  const hash = await manifestHash(fixture)
+  const folder = join(cacheRoot, "deps", `${dependencyKey(taskId)}-${hash}`)
+  // Concurrent requests in this process would otherwise write to the same temporary folder.
+  let install = pending.get(folder)
+  if (!install) {
+    install = populateCache(fixture, folder).finally(() => pending.delete(folder))
+    pending.set(folder, install)
+  }
+  return { folder: await install, hash }
+}
+
+/** Installs the fixture's dependencies into the cache once and returns the cached folder, or undefined when the fixture has no package.json. */
+export async function fixtureDependencies(taskId: string): Promise<string | undefined> {
+  return (await dependencies(taskId))?.folder
+}
+
+async function populateCache(fixture: string, folder: string) {
   if (await exists(join(folder, "node_modules/.modules.yaml"))) return folder
   const temporary = `${folder}.tmp-${process.pid}`
   await rm(temporary, { recursive: true, force: true })
@@ -78,11 +95,11 @@ export async function fixtureDependencies(taskId: string): Promise<string | unde
  * Changed manifests (the agent added a package): a normal `pnpm install`. Returns how it got them.
  */
 export async function installDependencies(taskId: string, directory: string): Promise<"none" | "cache" | "install"> {
-  const cached = await fixtureDependencies(taskId)
+  const cached = await dependencies(taskId)
   if (!cached) return "none"
   await rm(join(directory, "node_modules"), { recursive: true, force: true })
-  if (await manifestHash(directory) === await manifestHash((await fixtureFolder(taskId))!)) {
-    await exec("cp", ["-a", "--reflink=auto", join(cached, "node_modules"), join(directory, "node_modules")])
+  if (await manifestHash(directory) === cached.hash) {
+    await exec("cp", ["-a", "--reflink=auto", join(cached.folder, "node_modules"), join(directory, "node_modules")])
     return "cache"
   }
   await runHeavy(["pnpm", "install", "--no-frozen-lockfile", "--ignore-scripts"], { cwd: directory, timeoutMs: 900_000 })
