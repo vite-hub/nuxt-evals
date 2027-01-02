@@ -2,7 +2,6 @@
 import { computed, ref, watch } from "vue"
 import {
   AgentSession,
-  AgentSessionDetailsRow,
   AgentSessionDetailsSection,
   AgentSessionTimeline,
   type AgentSessionItem,
@@ -10,6 +9,7 @@ import {
 } from "@vite-hub/ui"
 import type { ProjectProbe, ProjectView, RunSummary } from "#shared/report"
 import { projectLabel } from "#shared/labels"
+import { surfaceIcon } from "../utils/agent-session"
 import { day, percent } from "../utils/format"
 import type { CheckSource } from "#shared/rubric"
 import { type CodeOrigin, scoreText, queriedSource, sourceQuery } from "../utils/rubric"
@@ -19,14 +19,14 @@ const props = defineProps<{ project: ProjectView, runs: RunSummary[] }>()
 // A rubric project's files are its reference app, graded with the same rubric as every run.
 const surfaces: AgentSessionSurface[] = props.project.rubric
   ? [
-      { id: "rubric", label: "Rubric", icon: "i-lucide-clipboard-check", shortcut: "r" },
-      { id: "files", label: "Reference app", icon: "i-lucide-files", shortcut: "f" },
-      { id: "preview", label: "Preview", icon: "i-lucide-app-window", shortcut: "v" },
+      { id: "rubric", label: "Rubric", icon: surfaceIcon("i-lucide-clipboard-check"), shortcut: "r" },
+      { id: "files", label: "Reference app", icon: surfaceIcon("i-lucide-files"), shortcut: "f" },
+      { id: "preview", label: "Preview", icon: surfaceIcon("i-lucide-app-window"), shortcut: "v" },
     ]
   : [
-      { id: "files", label: "Files", icon: "i-lucide-files", shortcut: "f" },
-      { id: "preview", label: "Preview", icon: "i-lucide-app-window", shortcut: "v" },
-      { id: "probes", label: "Probes", icon: "i-lucide-list-checks", shortcut: "p" },
+      { id: "files", label: "Files", icon: surfaceIcon("i-lucide-files"), shortcut: "f" },
+      { id: "preview", label: "Preview", icon: surfaceIcon("i-lucide-app-window"), shortcut: "v" },
+      { id: "probes", label: "Probes", icon: surfaceIcon("i-lucide-list-checks"), shortcut: "p" },
     ]
 const appLabel = computed(() => props.project.rubric ? "Reference app" : "Starting app")
 const majors = computed(() => props.project.rubric?.checks.filter(check => check.major).length ?? 0)
@@ -102,10 +102,10 @@ const best = computed(() => props.runs.reduce<RunSummary | undefined>((top, run)
         class="text-dimmed"
         aria-hidden="true"
       >/</span>
-      <h1 class="vh-agent-session__title">
+      <h1 data-slot="agent-session-title">
         {{ projectLabel(project.project) }}
       </h1>
-      <span class="vh-agent-session__subtitle">{{ appLabel }} · {{ project.title }}</span>
+      <span data-slot="agent-session-subtitle">{{ appLabel }} · {{ project.title }}</span>
     </template>
 
     <AgentSessionTimeline
@@ -133,7 +133,7 @@ const best = computed(() => props.runs.reduce<RunSummary | undefined>((top, run)
           icon="i-lucide-triangle-alert"
           label="Major"
           :value="majors"
-          tone="muted"
+          class="text-muted"
         />
         <AgentSessionDetailsRow
           v-if="project.reference"
@@ -158,7 +158,7 @@ const best = computed(() => props.runs.reduce<RunSummary | undefined>((top, run)
           icon="i-lucide-calendar"
           label="Updated"
           :value="`${day(project.createdAt)} UTC`"
-          tone="muted"
+          class="text-muted"
         />
       </AgentSessionDetailsSection>
       <AgentSessionDetailsSection
@@ -172,7 +172,7 @@ const best = computed(() => props.runs.reduce<RunSummary | undefined>((top, run)
           :label="item.name"
           :value="item.version"
           :title="item.version"
-          tone="muted"
+          class="text-muted"
         />
       </AgentSessionDetailsSection>
       <AgentSessionDetailsSection

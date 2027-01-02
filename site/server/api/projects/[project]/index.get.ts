@@ -2,7 +2,7 @@ import { createError, defineHandler, getRouterParam } from "h3"
 import type { ProjectProbe, ProjectView } from "../../../../shared/report"
 import type { Rubric, RubricGrade } from "../../../../shared/rubric"
 import { projectLabel } from "../../../../shared/labels"
-import { projectWorkspace, projectWorkspaces } from "../../../utils/project-workspace"
+import { projectWorkspace, projectWorkspaces, unwrap } from "../../../utils/project-workspace"
 
 const stackPackages = ["nuxt", "nitro", "h3", "vue", "@nuxt/ui", "@vueuse/nuxt", "vite-hub", "better-auth", "drizzle-orm", "zod", "chart.js"]
 
@@ -11,19 +11,20 @@ export default defineHandler(async (event): Promise<ProjectView> => {
   const project = getRouterParam(event, "project")
   if (!project || !projectWorkspaces.has(project)) throw createError({ status: 404, message: "Unknown project." })
   const workspace = projectWorkspace(project)
-  const head = await workspace.history.head()
+  const head = unwrap(await workspace.history.head())
   if (!head) throw createError({ status: 404, message: "This project has no starting app yet." })
-  const view = await workspace.history.open(head.id)
-  const entries = await view.list("", { recursive: true })
+  const view = unwrap(await workspace.history.open(head.id))
+  const entries = unwrap(await view.list("", { recursive: true }))
   const paths = entries.filter(entry => entry.type === "file").map(entry => entry.path.replace(/^\/+/, "")).sort()
-  const manifest = JSON.parse(await view.readFile("package.json").catch(() => "{}")) as Record<string, Record<string, string> | undefined>
+  const [, packageJson] = await view.readFile("package.json")
+  const manifest = JSON.parse(packageJson ?? "{}") as Record<string, Record<string, string> | undefined>
   const versions = { ...manifest.devDependencies, ...manifest.dependencies }
   const metadata = head.metadata ?? {}
   return {
     project,
     title: typeof metadata.title === "string" ? metadata.title : projectLabel(project),
     revision: head.id,
-    createdAt: head.createdAt,
+    createdAt: head.createdAt.toISOString(),
     ...(typeof metadata.prompt === "string" ? { prompt: metadata.prompt } : {}),
     probes: Array.isArray(metadata.probes) ? metadata.probes as ProjectProbe[] : [],
     ...(metadata.rubric ? { rubric: metadata.rubric as Rubric } : {}),

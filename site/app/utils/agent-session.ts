@@ -1,6 +1,11 @@
 import type { AgentSessionItem, AgentSessionWorkEntry } from "@vite-hub/ui"
 import { skillPath } from "#shared/harnesses"
 import type { SessionStepView, SessionView } from "#shared/report"
+import { h, type FunctionalComponent } from "vue"
+import { UIcon } from "#components"
+
+/** A surface's tab icon. ViteHub takes a component and styles it through the attributes it passes. */
+export const surfaceIcon = (name: string): FunctionalComponent => attrs => h(UIcon, { ...attrs, name })
 
 // One format, as T3 Code writes it: 327ms, 3.9s, 42s, 1m 25s.
 const elapsed = (ms: number) => ms < 1000 ? `${ms}ms` : ms < 60_000 ? `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)}s` : `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`

@@ -2,7 +2,7 @@
 import { Markdown as ComarkMarkdown } from "@comark/vue"
 import githubDark from "@shikijs/themes/github-dark"
 import githubLight from "@shikijs/themes/github-light"
-import shiki from "comark/plugins/shiki"
+import shiki from "@comark/plugin-shiki"
 import comarkUi from "comark-ui/vue"
 
 defineProps<{ markdown: string }>()

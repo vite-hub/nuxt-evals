@@ -14,8 +14,8 @@
     "@vite-hub/gateways": "https://pkg.pr.new/vite-hub/vitehub/@vite-hub/gateways@338acff",
     "@vite-hub/web-container": "https://pkg.pr.new/vite-hub/vitehub/@vite-hub/web-container@338acff",
     "ai": "^7.0.0",
-    "comark": "0.9.0",
-    "comark-ui": "0.10.0",
+    "comark": "0.10.1",
+    "comark-ui": "0.19.3",
     "playwright-core": "1.63.0",
     "vite-doctor": "0.1.3"
   },

@@ -27,14 +27,14 @@ export default defineHandler(async (event) => {
   for (let cursor: string | undefined, done = false; !done;) {
     const [error, page] = await blob.list({ prefix: "runs/", ...(cursor ? { cursor } : {}) })
     if (error) throw error
-    const paths = page.blobs.map(item => item.pathname)
+    const paths = page.items.map(item => item.pathname)
     if (paths.length) {
       const [deleteError] = await blob.delete(paths)
       if (deleteError) throw deleteError
     }
     files += paths.length
-    cursor = page.cursor
-    done = !page.hasMore || !cursor
+    cursor = page.cursor ?? undefined
+    done = !cursor
   }
 
   await db.delete(schema.runs)

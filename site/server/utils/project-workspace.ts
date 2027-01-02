@@ -1,4 +1,4 @@
-import { useWorkspaceFiles } from "vite-hub/workspace/files"
+import { useWorkspace, type WorkspaceResult } from "vite-hub/workspace"
 import type { RunFile } from "../../shared/report"
 
 /** Projects that have a Workspace in `server/workspaces/`. */
@@ -7,15 +7,21 @@ const hiddenPath = /(?:^|\/)(?:\.git|\.vitehub|\.env(?:\..*)?)(?:\/|$)/
 
 // SAFETY (both): callers check `projectWorkspaces` or a stored run first, and each name there has a Workspace definition.
 export function projectWorkspace(project: string) {
-  return useWorkspaceFiles(project as "meetups")
+  return useWorkspace(project as "meetups")
 }
 
 export function writableProjectWorkspace(project: string) {
-  return useWorkspaceFiles(project as "meetups", { mode: "write" })
+  return useWorkspace(project as "meetups", { mode: "write" })
+}
+
+/** The value of a Workspace call, which answers `[error, value]`. An error becomes the handler's 500. */
+export function unwrap<T>([error, value]: WorkspaceResult<T>): T {
+  if (error) throw error
+  return value
 }
 
 type ProjectHistory = Pick<ReturnType<typeof projectWorkspace>, "history">
-type Revision = NonNullable<Awaited<ReturnType<ProjectHistory["history"]["head"]>>>
+type Revision = NonNullable<Awaited<ReturnType<ProjectHistory["history"]["head"]>>[1]>
 
 export function fileMap(files: RunFile[]): Record<string, string> {
   return Object.fromEntries(files.filter(file => !hiddenPath.test(file.path)).map(file => [file.path, file.content]))
@@ -36,7 +42,7 @@ export async function baseRevisions(workspace: ProjectHistory): Promise<Revision
   const revisions: Revision[] = []
   let cursor: string | undefined
   do {
-    const page = await workspace.history.list({ limit: 100, ...(cursor ? { cursor } : {}) })
+    const page = unwrap(await workspace.history.list({ limit: 100, ...(cursor ? { cursor } : {}) }))
     revisions.push(...page.revisions)
     cursor = page.cursor
   } while (cursor)
@@ -59,10 +65,10 @@ const previewSkip = new Set(["pnpm-lock.yaml"])
 
 /** Every file of one revision, keyed by path, for the in-browser preview. */
 export async function revisionFiles(workspace: ProjectHistory, revision: string): Promise<Record<string, string>> {
-  const view = await workspace.history.open(revision)
-  const entries = await view.list("", { recursive: true })
+  const view = unwrap(await workspace.history.open(revision))
+  const entries = unwrap(await view.list("", { recursive: true }))
   const paths = entries.filter(entry => entry.type === "file").map(entry => entry.path.replace(/^\/+/, ""))
     .filter(path => !previewSkip.has(path) && !hiddenPath.test(path))
-  const contents = await Promise.all(paths.map(path => view.readFile(path)))
+  const contents = await Promise.all(paths.map(async path => unwrap(await view.readFile(path))))
   return Object.fromEntries(paths.map((path, index) => [path, contents[index]!]))
 }

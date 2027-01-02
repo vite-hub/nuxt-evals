@@ -1,4 +1,3 @@
-import { cms } from "vite-hub/cms"
 import { defineContent, optional } from "vite-hub/content"
 import { documents } from "vite-hub/content/collections"
 import { z } from "zod"
@@ -9,7 +8,7 @@ import { setupIds } from "../shared/report"
  * summaries on /runs/:id. Only a signed-in account may edit them (`authorize` below).
  */
 export default defineContent({
-  extends: cms,
+  store: {},
   collections: {
     runs: documents({
       path: "runs/*.md",

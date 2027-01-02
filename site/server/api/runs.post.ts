@@ -8,7 +8,7 @@ import { consoleAgentName, type RunRecord, type RunUpload } from "../../shared/r
 import { harnessLabel, modelLabel, projectLabel } from "../../shared/labels"
 import content from "../content"
 import { requireIngestToken } from "../utils/ingest"
-import { baseRevisions, fileMap, fixtureHash, projectWorkspaces, writableProjectWorkspace } from "../utils/project-workspace"
+import { baseRevisions, fileMap, fixtureHash, projectWorkspaces, unwrap, writableProjectWorkspace } from "../utils/project-workspace"
 
 /**
  * The run's working copy goes on a ref named after the run. Its starting files are a `main` revision: the one with the
@@ -25,18 +25,18 @@ async function commitWorkspace(run: RunRecord, upload: RunUpload) {
     const fixture = await fixtureHash(base)
     main = (await baseRevisions(workspace)).find(revision => revision.metadata?.fixture === fixture)
     if (!main) {
-      const head = await workspace.history.head()
-      main = await workspace.history.commit({ ifHead: head?.id ?? null, files: base, message: "Starting app", metadata: { fixture } })
+      const head = unwrap(await workspace.history.head())
+      main = unwrap(await workspace.history.commit({ ifHead: head?.id ?? null, files: base, message: "Starting app", metadata: { fixture } }))
     }
   }
-  const head = await workspace.history.head({ ref: run.id })
-  const revision = await workspace.history.commit({
+  const head = unwrap(await workspace.history.head({ ref: run.id }))
+  const revision = unwrap(await workspace.history.commit({
     ref: run.id,
     ifHead: head?.id ?? null,
     files: fileMap(upload.files),
     message: `${harnessLabel(run.harness)} ${modelLabel(run.model)} ${run.reasoning}, setup ${run.setup} #${run.repeat}`,
     metadata: { run: run.id, harness: run.harness, model: run.model, setup: run.setup, score: run.score, base: main?.id ?? "empty" },
-  })
+  }))
   return { name: run.project, ref: run.id, revision: revision.id, ...(main ? { base: main.id } : {}) }
 }
 
