@@ -2,12 +2,12 @@ import { createError, defineHandler, getRouterParam } from "h3"
 import { eq } from "drizzle-orm"
 import { useDatabase } from "vite-hub/database"
 import type { WorkspaceView } from "../../../../shared/report"
-import { projectWorkspace, runBase } from "../../../utils/project-workspace"
+import { projectWorkspace, runBase, unwrap } from "../../../utils/project-workspace"
 
 /** Every file path and digest of one revision. */
 async function digests(workspace: ReturnType<typeof projectWorkspace>, revision: string): Promise<Map<string, string>> {
-  const view = await workspace.history.open(revision)
-  const entries = await view.list("", { recursive: true })
+  const view = unwrap(await workspace.history.open(revision))
+  const entries = unwrap(await view.list("", { recursive: true }))
   return new Map(entries.filter(entry => entry.type === "file").map(entry => [entry.path.replace(/^\/+/, ""), entry.digest ?? `${entry.size}`]))
 }
 
@@ -19,7 +19,7 @@ export default defineHandler(async (event): Promise<WorkspaceView> => {
   const [row] = await db.select({ project: schema.runs.project }).from(schema.runs).where(eq(schema.runs.id, id))
   if (!row) throw createError({ status: 404, message: "Run not found." })
   const workspace = projectWorkspace(row.project)
-  const head = await workspace.history.head({ ref: id })
+  const head = unwrap(await workspace.history.head({ ref: id }))
   if (!head) throw createError({ status: 404, message: "This run has no files in the Workspace." })
   const main = await runBase(workspace, head)
   const after = await digests(workspace, head.id)

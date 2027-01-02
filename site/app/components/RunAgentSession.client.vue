@@ -2,7 +2,6 @@
 import { computed, defineAsyncComponent, ref, watch } from "vue"
 import {
   AgentSession,
-  AgentSessionDetailsRow,
   AgentSessionDetailsSection,
   AgentSessionTimeline,
   type AgentSessionSurface,
@@ -10,7 +9,7 @@ import {
 import type { ProjectView, RunSummary, SessionView, WorkspaceView } from "#shared/report"
 import { harnessLabel, modelLabel, projectLabel } from "#shared/labels"
 import { day, money, percent } from "../utils/format"
-import { sessionItems } from "../utils/agent-session"
+import { sessionItems, surfaceIcon } from "../utils/agent-session"
 import { skillsOpened } from "../utils/agents"
 import type { CheckSource } from "#shared/rubric"
 import { type CodeOrigin, scoreText, queriedSource, sourceQuery } from "../utils/rubric"
@@ -32,11 +31,11 @@ const diffOptions = { diffStyle: "unified", overflow: "wrap", theme: { dark: "gi
 const filePatches = (detail = "") => detail.startsWith("diff --git ") ? detail.split(/^(?=diff --git )/m) : []
 
 const surfaces: AgentSessionSurface[] = [
-  ...(props.run.rubric ? [{ id: "rubric", label: "Rubric", icon: "i-lucide-clipboard-check", shortcut: "r" }] : []),
-  { id: "files", label: "Files", icon: "i-lucide-files", shortcut: "f" },
-  { id: "preview", label: "Preview", icon: "i-lucide-app-window", shortcut: "v" },
-  ...(props.run.probes.length ? [{ id: "probes", label: "Probes", icon: "i-lucide-list-checks", shortcut: "p" }] : []),
-  { id: "summary", label: "Summary", icon: "i-lucide-file-text", shortcut: "s" },
+  ...(props.run.rubric ? [{ id: "rubric", label: "Rubric", icon: surfaceIcon("i-lucide-clipboard-check"), shortcut: "r" }] : []),
+  { id: "files", label: "Files", icon: surfaceIcon("i-lucide-files"), shortcut: "f" },
+  { id: "preview", label: "Preview", icon: surfaceIcon("i-lucide-app-window"), shortcut: "v" },
+  ...(props.run.probes.length ? [{ id: "probes", label: "Probes", icon: surfaceIcon("i-lucide-list-checks"), shortcut: "p" }] : []),
+  { id: "summary", label: "Summary", icon: surfaceIcon("i-lucide-file-text"), shortcut: "s" },
 ]
 
 const items = computed(() => props.session ? sessionItems(props.session) : [])
@@ -124,10 +123,10 @@ const title = computed(() => `${projectLabel(props.run.project)} · ${harnessLab
         class="text-dimmed"
         aria-hidden="true"
       >/</span>
-      <h1 class="vh-agent-session__title">
+      <h1 data-slot="agent-session-title">
         {{ title }}
       </h1>
-      <span class="vh-agent-session__subtitle">{{ modelLabel(run.model) }} · {{ run.reasoning }}</span>
+      <span data-slot="agent-session-subtitle">{{ modelLabel(run.model) }} · {{ run.reasoning }}</span>
     </template>
 
     <AgentSessionTimeline
@@ -165,14 +164,14 @@ const title = computed(() => `${projectLabel(props.run.project)} · ${harnessLab
           icon="i-lucide-medal"
           label="Reference"
           :value="`${scoreText(project.reference.score)} of 100`"
-          tone="muted"
+          class="text-muted"
         />
         <AgentSessionDetailsRow
           v-if="run.probes.length"
           icon="i-lucide-circle-check"
           label="Probes"
           :value="`${passed}/${run.probes.length}`"
-          :tone="passed === run.probes.length ? 'success' : 'default'"
+          :tone="passed === run.probes.length ? 'success' : 'neutral'"
         />
         <AgentSessionDetailsRow
           v-if="!run.rubric"
@@ -185,7 +184,7 @@ const title = computed(() => `${projectLabel(props.run.project)} · ${harnessLab
           icon="i-lucide-shield-check"
           label="Audit"
           :value="audit.passed ? 'Clean' : audit.problems.length === 1 ? '1 problem' : `${audit.problems.length} problems`"
-          :tone="audit.passed ? 'default' : 'error'"
+          :tone="audit.passed ? 'neutral' : 'error'"
           :title="audit.problems.join('\n') || undefined"
         />
         <AgentSessionDetailsRow
@@ -210,19 +209,19 @@ const title = computed(() => `${projectLabel(props.run.project)} · ${harnessLab
           icon="i-lucide-plug"
           label="Nuxt MCP"
           :value="run.diagnostics.mcpCalls === 1 ? '1 call' : `${run.diagnostics.mcpCalls} calls`"
-          tone="muted"
+          class="text-muted"
         />
         <AgentSessionDetailsRow
           icon="i-lucide-sparkles"
           :label="skillsOpened(run) ? 'Skills opened' : 'Skill reads'"
           :value="skillsOpened(run)?.join(', ') || (skillsOpened(run) ? 'none' : run.diagnostics.skillReads)"
-          tone="muted"
+          class="text-muted"
         />
         <AgentSessionDetailsRow
           icon="i-lucide-globe"
           label="Web fetches"
           :value="run.diagnostics.webFetches"
-          tone="muted"
+          class="text-muted"
         />
       </AgentSessionDetailsSection>
       <AgentSessionDetailsSection title="Usage">
@@ -259,7 +258,7 @@ const title = computed(() => `${projectLabel(props.run.project)} · ${harnessLab
           icon="i-lucide-calendar"
           label="Started"
           :value="`${day(run.startedAt)} UTC`"
-          tone="muted"
+          class="text-muted"
         />
       </AgentSessionDetailsSection>
     </template>

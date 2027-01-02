@@ -1,7 +1,7 @@
 import { createError, defineHandler, getRouterParam, readBody } from "h3"
 import type { BaseUpload } from "../../../../shared/report"
 import { requireIngestToken } from "../../../utils/ingest"
-import { fileMap, fixtureHash, projectWorkspaces, writableProjectWorkspace } from "../../../utils/project-workspace"
+import { fileMap, fixtureHash, projectWorkspaces, unwrap, writableProjectWorkspace } from "../../../utils/project-workspace"
 
 /**
  * `evals base <project>` posts the starting app, its prompt and its probes. They become the head of Workspace `main`,
@@ -25,8 +25,8 @@ export default defineHandler(async (event) => {
     ...(upload.rubric ? { rubric: upload.rubric } : {}),
     ...(upload.reference ? { reference: upload.reference } : {}),
   }
-  const head = await workspace.history.head()
+  const head = unwrap(await workspace.history.head())
   if (head && JSON.stringify(head.metadata ?? {}) === JSON.stringify(metadata)) return { revision: head.id, changed: false }
-  const revision = await workspace.history.commit({ ifHead: head?.id ?? null, files, message: "Starting app", metadata })
+  const revision = unwrap(await workspace.history.commit({ ifHead: head?.id ?? null, files, message: "Starting app", metadata }))
   return { revision: revision.id, changed: true }
 })

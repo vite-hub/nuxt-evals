@@ -1,7 +1,7 @@
 import { createError, defineHandler, getRouterParam } from "h3"
 import { eq } from "drizzle-orm"
 import { useDatabase } from "vite-hub/database"
-import { projectWorkspace, revisionFiles } from "../../../utils/project-workspace"
+import { projectWorkspace, revisionFiles, unwrap } from "../../../utils/project-workspace"
 
 /** Every file of the run's working copy, for the in-browser preview. */
 export default defineHandler(async (event): Promise<{ files: Record<string, string> }> => {
@@ -11,7 +11,7 @@ export default defineHandler(async (event): Promise<{ files: Record<string, stri
   const [row] = await db.select({ project: schema.runs.project }).from(schema.runs).where(eq(schema.runs.id, id))
   if (!row) throw createError({ status: 404, message: "Run not found." })
   const workspace = projectWorkspace(row.project)
-  const head = await workspace.history.head({ ref: id })
+  const head = unwrap(await workspace.history.head({ ref: id }))
   if (!head) throw createError({ status: 404, message: "This run has no files in the Workspace." })
   return { files: await revisionFiles(workspace, head.id) }
 })
