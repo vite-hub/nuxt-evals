@@ -12,7 +12,6 @@ import { projectLabel } from "#shared/labels"
 import { surfaceIcon } from "../utils/agent-session"
 import { day, percent } from "../utils/format"
 import type { CheckSource } from "#shared/rubric"
-import { type CodeOrigin, scoreText, queriedSource, sourceQuery } from "../utils/rubric"
 
 const props = defineProps<{ project: ProjectView, runs: RunSummary[] }>()
 

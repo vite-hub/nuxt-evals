@@ -16,7 +16,7 @@ import { browsersPath } from "./browsers.ts"
 import { repoRoot } from "./paths.ts"
 
 export type { Setup }
-export const setups: Setup[] = setupIds
+export const setups: readonly Setup[] = setupIds
 
 export interface McpServer {
   name: string

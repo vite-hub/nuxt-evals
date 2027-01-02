@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
   cited?: [number, number]
   tone?: "fail" | "pass" | "neutral"
   numbers?: boolean
-}>(), { from: 1, to: undefined, cited: undefined, tone: "neutral", numbers: false })
+}>(), { from: 1, tone: "neutral", numbers: false })
 
 const highlighted = useHighlightedCode(() => props.code, () => props.language)
 const lines = computed(() => highlighted.value.slice(props.from - 1, props.to ?? highlighted.value.length).map((node, index) => {
