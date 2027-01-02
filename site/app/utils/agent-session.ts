@@ -1,7 +1,7 @@
 import type { AgentSessionItem, AgentSessionWorkEntry } from "@vite-hub/ui"
 import { skillPath } from "#shared/harnesses"
 import type { SessionStepView, SessionView } from "#shared/report"
-import { h, type FunctionalComponent } from "vue"
+import type { FunctionalComponent } from "vue"
 import { UIcon } from "#components"
 
 /** A surface's tab icon. ViteHub takes a component and styles it through the attributes it passes. */

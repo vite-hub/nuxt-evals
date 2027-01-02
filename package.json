@@ -14,6 +14,6 @@
     "check:doctor": "vite-doctor . --strict --host-extensions --baseline doctor-baseline.json --new-only --max-warnings 0"
   },
   "devDependencies": {
-    "vite-doctor": "0.3.3"
+    "vite-doctor": "0.9.6"
   }
 }

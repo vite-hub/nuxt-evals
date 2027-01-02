@@ -6,8 +6,8 @@ import type { Rubric, RubricGrade } from "./rubric"
  * V: the core Vue skills, no MCP, for apps without Nuxt. CS and VS: C and V with a line at the end of the prompt that
  * tells the agent to use its skills, so a score measures the skills once read, not whether the agent opened them.
  */
-export type Setup = "A" | "B" | "C" | "V" | "CS" | "VS"
-export const setupIds: Setup[] = ["A", "B", "C", "V", "CS", "VS"]
+export const setupIds = ["A", "B", "C", "V", "CS", "VS"] as const
+export type Setup = (typeof setupIds)[number]
 
 /**
  * The coding agent CLI a run uses: one whose sessions ViteHub reads (`harnesses.ts`). Every run is a session of the one
